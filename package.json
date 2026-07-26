@@ -1,0 +1,49 @@
+{
+  "name": "@markalexi/floating-toc",
+  "version": "1.0.0",
+  "files": [
+    "dist"
+  ],
+  "description": "A lightweight, dependency-free JavaScript library that automatically generates a beautiful floating table of contents for your website.",
+  "main": "dist/toc.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MarkAlexI/FloatingTOC.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MarkAlexI/FloatingTOC/issues"
+  },
+  "homepage": "https://toc.pp.ua",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "lint:style": "stylelint '**/*.css'",
+    "lint:style:fix": "stylelint '**/*.css' --fix",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "toc",
+    "table-of-contents",
+    "floating",
+    "scrollspy",
+    "documentation",
+    "navigation",
+    "headings"
+  ],
+  "author": "markalexi",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@wordpress/eslint-plugin": "^25.7.0",
+    "clean-css": "^5.3.3",
+    "eslint": "^10.3.0",
+    "globals": "^17.7.0",
+    "stylelint": "^16.22.0",
+    "stylelint-config-standard": "^38.0.0",
+    "terser": "^5.49.0"
+  }
+}
