@@ -278,7 +278,7 @@
         <div class="demo-header">
             <h1>Floating Table of Contents</h1>
             <p>Demonstration of automatic table of contents generation plugin</p>
-            <p>An open-source project by <a href="https://markdigital.cc" target="_blank" rel="noopener noreferrer">Mark Digital</a>. Explore the code and contribute on <a href="https://github.com/MarkAlexI/FloatingTOC.git" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+            <p>An open-source project by <a href="https://markalexi.com/" target="_blank" rel="noopener noreferrer">MarkAlexI</a>. Explore the code and contribute on <a href="https://github.com/MarkAlexI/FloatingTOC" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
         </div>
 
         <div class="highlight-box" style="text-align: center;">
@@ -1218,7 +1218,7 @@ class ExtendedTOC extends TOC {
         </div>
 
         <div class="demo-footer">
-            <p>An open-source project by <a href="https://markdigital.cc" target="_blank" rel="noopener noreferrer">Mark Digital</a>.</p>
+            <p>An open-source project by <a href="https://markalexi.com/" target="_blank" rel="noopener noreferrer">MarkAlexI</a>.</p>
             <p>Released under the MIT License. Copyright © 2026</p>
         </div>
     </div>
@@ -1399,11 +1399,7 @@ class ExtendedTOC extends TOC {
         
         function toggleScrollSpy() {
             scrollSpyEnabled = !scrollSpyEnabled;
-            tocInstance.config.scrollSpy = scrollSpyEnabled;
-            
-            if (scrollSpyEnabled) {
-                tocInstance._initScrollSpy();
-            }
+            tocInstance.update({ scrollSpy: scrollSpyEnabled });
             
             // Update button
             toggleScrollSpyBtn.textContent = scrollSpyEnabled ? '👁️ ScrollSpy ON' : '👁️ ScrollSpy OFF';

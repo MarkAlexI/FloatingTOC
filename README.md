@@ -1,6 +1,6 @@
 # Floating TOC
 
-An open-source project by [Mark Digital](https://markdigital.cc).
+An open-source project by [MarkAlexI](https://markalexi.com/).
 
 A lightweight, dependency-free JavaScript library that automatically generates a beautiful floating table of contents for documentation websites, technical articles, and long-form content.
 
@@ -83,6 +83,15 @@ Include them on your page:
 npm install @markalexi/floating-toc
 ```
 
+Import the stylesheet and class through the package exports:
+
+```javascript
+import '@markalexi/floating-toc/toc.css';
+import TOC from '@markalexi/floating-toc';
+
+const toc = new TOC();
+```
+
 ---
 
 ## Option 3 — Clone the repository
@@ -144,13 +153,13 @@ new TOC({
 
     contentSelector: "#content",
 
-    headingSelector: "h1, h2, h3",
+    headingLevels: ["h1", "h2", "h3"],
 
-    smoothScroll: true,
+    scrollSmooth: true,
 
-    search: true,
+    searchable: true,
 
-    theme: "default"
+    theme: "light"
 
 });
 ```
@@ -177,14 +186,24 @@ See all available themes here:
 
 The library exposes a simple API for dynamic pages.
 
-Typical methods include:
+The public API includes:
 
 ```javascript
-refresh()
+const toc = new TOC();
 
-destroy()
+toc.refresh();
 
-update()
+toc.update({ theme: "dark", searchable: true });
+
+toc.setTheme("ocean");
+
+toc.setPosition("bottom-right");
+
+toc.search("installation");
+
+toc.clearSearch();
+
+toc.destroy();
 ```
 
 See the documentation for the complete API reference.
@@ -210,14 +229,20 @@ FloatingTOC/
 
 ├── src/
 │   ├── toc.js
-│   └── toc.css
-│   └── demo.html
+│   ├── toc.css
+│   ├── demo.html
+│   └── images/
 │
 ├── dist/
 │   ├── toc.js
 │   ├── toc.min.js
 │   ├── toc.css
 │   └── toc.min.css
+│
+├── test/
+│   └── toc.test.js
+│
+├── CHANGELOG.md
 │
 ├── package.json
 │
@@ -230,10 +255,10 @@ FloatingTOC/
 
 # Building
 
-Install dependencies:
+Install the locked dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Build the project:

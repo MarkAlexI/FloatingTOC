@@ -1,4 +1,3 @@
-import wordpressPlugin from "@wordpress/eslint-plugin";
 import js from "@eslint/js";
 import globals from "globals";
 
@@ -17,10 +16,11 @@ export default [
 	js.configs.recommended,
 	
 	{
-		files: ["build.js"],
+		files: ["build.js", "test/**/*.js"],
 		languageOptions: {
-			sourceType: "commonjs",
+			sourceType: "module",
 			globals: {
+				...globals.browser,
 				...globals.node,
 			},
 		},
@@ -28,21 +28,14 @@ export default [
 	
 	{
 		files: ["src/**/*.js"],
-		plugins: {
-			"@wordpress": wordpressPlugin,
-		},
-		rules: {
-			...wordpressPlugin.configs.esnext.rules,
-			...wordpressPlugin.configs.recommended.rules,
-			
-			"no-prototype-builtins": "off"
-		},
 		languageOptions: {
 			sourceType: "module",
 			globals: {
 				...globals.browser,
-				wp: "readonly",
 			},
+		},
+		rules: {
+			"no-prototype-builtins": "off"
 		},
 	},
 ];

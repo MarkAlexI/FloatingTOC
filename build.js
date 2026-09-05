@@ -1,62 +1,52 @@
-const CleanCSS = require('clean-css');
-const fs = require('fs');
-const path = require('path');
-const terser = require('terser');
+import CleanCSS from 'clean-css';
+import fs from 'node:fs';
+import path from 'node:path';
+import { minify } from 'terser';
 
 const srcDir = 'src';
-const distDir = path.join('dist', 'Floating TOC - Automatic Table of Contents Generation Plugin');
+const distDir = 'dist';
 
-const copyMap = [
-	{ from: path.join(srcDir, 'toc.js'), to: path.join(distDir, 'toc.js') },
-	{ from: path.join(srcDir, 'toc.css'), to: path.join(distDir, 'toc.css') },
-	{
-		from: path.join(srcDir, 'demo.html'),
-		to: path.join(distDir, 'index.html'),
-	},
-	{ from: 'README.md', to: path.join(distDir, 'README.md') },
-	{ from: 'LICENSE', to: path.join(distDir, 'LICENSE') },
-];
+const sourceFiles = {
+	css: path.join( srcDir, 'toc.css' ),
+	js: path.join( srcDir, 'toc.js' ),
+};
 
-fs.mkdirSync(distDir, { recursive: true });
+const outputFiles = {
+	css: path.join( distDir, 'toc.css' ),
+	js: path.join( distDir, 'toc.js' ),
+	minCss: path.join( distDir, 'toc.min.css' ),
+	minJs: path.join( distDir, 'toc.min.js' ),
+};
 
-const inputJS = path.join(srcDir, 'toc.js');
-const inputMinJS = path.join(srcDir, 'toc.min.js');
-const outputJS = path.join(distDir, 'toc.min.js');
+async function build() {
+	fs.rmSync( distDir, { force: true, recursive: true });
+	fs.mkdirSync( distDir, { recursive: true });
 
-const jsCode = fs.readFileSync(inputJS, 'utf8');
+	const jsCode = fs.readFileSync( sourceFiles.js, 'utf8' );
+	const cssCode = fs.readFileSync( sourceFiles.css, 'utf8' );
 
-terser
-	.minify (jsCode)
-	.then ((minified) => {
-		fs.writeFileSync(outputJS, minified.code);
-		fs.writeFileSync(inputMinJS, minified.code);
-		console.log ('✅ JS minimised:', outputJS);
+	const [ minifiedJs, minifiedCss ] = await Promise.all([
+		minify( jsCode ),
+		Promise.resolve( new CleanCSS().minify( cssCode )),
+	]);
 
-		for (const file of copyMap) {
-			if (fs.existsSync(file.from)) {
-				fs.copyFileSync(file.from, file.to);
-				console.log ('✅ Copied:', file.from);
-			} else {
-				console.warn ('⚠️ Skip (not found):', file.from);
-			}
-		}
+	if ( ! minifiedJs.code ) {
+		throw new Error( 'JavaScript minification returned no output.' );
+	}
 
-		console.log (
-			'\n Done. Archiving dist/Floating TOC - Automatic Table of Contents Generation Plugin/ as \'Floating TOC - Automatic Table of Contents Generation Plugin.zip\''
-		);
-	})
-	.catch((err) => {
-		console.error ('❌ Error of minifying:', err);
-	});
+	if ( minifiedCss.errors.length > 0 ) {
+		throw new Error( minifiedCss.errors.join( '\n' ));
+	}
 
-const inputCSS = path.join(srcDir, 'toc.css');
-const inputMinCSS = path.join(srcDir, 'toc.min.css');
-const outputCSS = path.join(distDir, 'toc.min.css');
+	fs.copyFileSync( sourceFiles.js, outputFiles.js );
+	fs.copyFileSync( sourceFiles.css, outputFiles.css );
+	fs.writeFileSync( outputFiles.minJs, minifiedJs.code );
+	fs.writeFileSync( outputFiles.minCss, minifiedCss.styles );
 
-if (fs.existsSync(inputCSS)) {
-	const cssCode = fs.readFileSync(inputCSS, 'utf8');
-	const minifiedCSS = new CleanCSS().minify(cssCode).styles;
-	fs.writeFileSync(outputCSS, minifiedCSS);
-	fs.writeFileSync(inputMinCSS, minifiedCSS);
-	console.log('✅ CSS minimised:', outputCSS);
+	console.log( 'Built dist/toc.js, dist/toc.min.js, dist/toc.css and dist/toc.min.css.' );
 }
+
+build().catch(( error ) => {
+	console.error( 'Build failed:', error );
+	process.exitCode = 1;
+});

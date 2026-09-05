@@ -302,7 +302,7 @@
   --toc-accent: #0ff;
   --toc-accent-light: #0f2a3a;
   --toc-gradient: linear-gradient(135deg, #0c1222 0%, #1e2a3a 50%, #1a2332 100%);
-  --toc-font-family: Impact, Luminari, Papyrus, fantasy;
+  --toc-font-family: impact, luminari, papyrus, fantasy;
 }
 
 /* Autumn Harvest Theme */
@@ -366,7 +366,7 @@
   --toc-accent: #f59e0b;
   --toc-accent-light: #312e81;
   --toc-gradient: linear-gradient(135deg, #0d0221 0%, #1a0933 50%, #1e1b4b 100%);
-  --toc-font-family: Arial, Helvetica, "Segoe UI", Verdana, sans-serif;
+  --toc-font-family: arial, helvetica, "Segoe UI", verdana, sans-serif;
 }
 
 /* Emerald City Theme */
@@ -388,7 +388,7 @@
   --toc-accent: #fbbf24;
   --toc-accent-light: #065f46;
   --toc-gradient: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
-  --toc-font-family: "Lucida Console", "Courier New", Monaco, monospace;
+  --toc-font-family: "Lucida Console", "Courier New", monaco, monospace;
 }
 
 /* Vintage Sepia Theme */
@@ -411,7 +411,6 @@
   --toc-accent-light: #3d3328;
   --toc-gradient: linear-gradient(135deg, #2f2620 0%, #3d3328 50%, #4a3f32 100%);
   --toc-font-family: "Comic Sans MS", "Brush Script MT", cursive;
-
   --toc-font-size: 16px;
   --toc-font-size-small: 15px;
   --toc-font-size-large: 17px;
@@ -439,7 +438,6 @@
   border: 1px solid var(--toc-border);
   color: var(--toc-text);
   box-shadow: var(--toc-shadow);
-  backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 
@@ -643,7 +641,7 @@
   position: relative;
   overflow: visible;
   white-space: normal;
-  word-break: break-word;
+  overflow-wrap: anywhere;
   border-left: 3px solid transparent;
   color: var(--toc-text);
   font-weight: var(--toc-font-weight);

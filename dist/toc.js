@@ -1,7 +1,7 @@
 /**
  * Floating TOC — Table of Contents Generator
  * Professional HTML plugin for automatic TOC generation
- * @version 1.0.0
+ * @version 1.0.1
  * @author MarkAlexI
  * @license MIT
  */
@@ -140,6 +140,7 @@ class TOC {
 		this.isInitialized = false;
 		this.isMobile = false;
 		this.searchInput = null;
+		this.autoHidden = false;
 
 		// Create event handlers using arrow functions to maintain context
 		this.handleClick = ( event ) => {
@@ -183,7 +184,9 @@ class TOC {
 			if ( this.headings.length < this.config.minHeadings ) {
 				if ( this.config.autoHide ) {
 					this.tocElement.style.display = 'none';
+					this.autoHidden = true;
 				}
+				this.tocElement.innerHTML = '';
 				console.warn(
 					'TOC: Not enough headings found (' +
 						this.headings.length +
@@ -192,6 +195,11 @@ class TOC {
 						')'
 				);
 				return false;
+			}
+
+			if ( this.autoHidden ) {
+				this.tocElement.style.display = '';
+				this.autoHidden = false;
 			}
 
 			// Generate TOC
@@ -284,10 +292,10 @@ class TOC {
 		toggle.className = 'toc-toggle';
 		toggle.setAttribute('aria-label', this.config.toggleText);
 		toggle.setAttribute('aria-expanded', 'true');
-		toggle.innerHTML =
-			'<span class="toc-toggle-icon">' +
-			this.config.toggleIcon +
-			'</span>';
+		const toggleIcon = document.createElement('span');
+		toggleIcon.className = 'toc-toggle-icon';
+		toggleIcon.textContent = this.config.toggleIcon;
+		toggle.appendChild(toggleIcon);
 		
 		header.appendChild(toggle);
 	}
@@ -500,17 +508,32 @@ class TOC {
 		}
 	}
 
-	_handleClick( event ) {
-		event.preventDefault();
+	_removeEventListeners() {
+		if ( this.tocElement ) {
+			this.tocElement.removeEventListener( 'click', this.handleClick );
+		}
 
-		if ( event.target.matches( '.toc-link' ) ||
-			event.target.closest( '.toc-link' )) {
-			const link = event.target.matches( '.toc-link' ) ?
-				event.target :
-				event.target.closest( '.toc-link' );
+		window.removeEventListener( 'resize', this.handleResize );
+		window.removeEventListener( 'scroll', this.handleScroll );
+
+		if ( this.searchInput ) {
+			this.searchInput.removeEventListener( 'input', this.handleSearch );
+		}
+	}
+
+	_handleClick( event ) {
+		if ( ! event.target || typeof event.target.closest !== 'function' ) {
+			return;
+		}
+
+		const link = event.target.closest( '.toc-link' );
+		const toggle = event.target.closest( '.toc-toggle' );
+
+		if ( link ) {
+			event.preventDefault();
 			this._scrollToHeading( link.getAttribute( 'data-target' ));
-		} else if ( event.target.matches( '.toc-toggle' ) ||
-				event.target.closest( '.toc-toggle' )) {
+		} else if ( toggle ) {
+			event.preventDefault();
 			this._toggleTOC();
 		}
 	}
@@ -557,6 +580,16 @@ class TOC {
 				this.filteredItems.push( item );
 			} else {
 				item.element.style.display = 'none';
+			}
+		}
+
+		// Keep matching nested headings visible together with their ancestors.
+		for ( let j = 0; j < this.filteredItems.length; j++ ) {
+			let parentItem = this.filteredItems[ j ].element.parentElement.closest( '.toc-item' );
+
+			while ( parentItem ) {
+				parentItem.style.display = '';
+				parentItem = parentItem.parentElement.closest( '.toc-item' );
 			}
 		}
 	}
@@ -686,35 +719,41 @@ class TOC {
 
 	// Public methods
 	refresh() {
-		if ( ! this.isInitialized ) {
-			return false;
-		}
+		this._removeEventListeners();
 
 		this.headings = [];
 		this.tocItems = [];
 		this.filteredItems = [];
 		this.activeItem = null;
+		this.searchInput = null;
+		this.isInitialized = false;
 
 		return this._init();
 	}
 
+	update( options ) {
+		if ( options !== undefined &&
+			( ! options || typeof options !== 'object' || Array.isArray( options ))) {
+			return false;
+		}
+
+		if ( options ) {
+			this.config = Utils.extend( this.config, options );
+		}
+
+		return this.refresh();
+	}
+
 	destroy() {
-		if ( ! this.isInitialized ) {
-			return;
-		}
-
-		// Remove event listeners
-		this.tocElement.removeEventListener( 'click', this.handleClick );
-		window.removeEventListener( 'resize', this.handleResize );
-		window.removeEventListener( 'scroll', this.handleScroll );
-
-		if ( this.searchInput ) {
-			this.searchInput.removeEventListener( 'input', this.handleSearch );
-		}
+		this._removeEventListeners();
 
 		// Clear DOM
-		this.tocElement.innerHTML = '';
-		this.tocElement.className = '';
+		if ( this.tocElement ) {
+			this.tocElement.innerHTML = '';
+			this.tocElement.className = '';
+			this.tocElement.removeAttribute( 'role' );
+			this.tocElement.removeAttribute( 'aria-label' );
+		}
 
 		// Reset properties
 		this.headings = [];
@@ -723,6 +762,7 @@ class TOC {
 		this.activeItem = null;
 		this.searchInput = null;
 		this.isInitialized = false;
+		this.autoHidden = false;
 	}
 
 	setTheme( theme ) {
@@ -798,6 +838,7 @@ class TOC {
 			return false;
 		}
 		this.tocElement.style.display = '';
+		this.autoHidden = false;
 		return true;
 	}
 
@@ -806,6 +847,7 @@ class TOC {
 			return false;
 		}
 		this.tocElement.style.display = 'none';
+		this.autoHidden = false;
 		return true;
 	}
 

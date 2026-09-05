@@ -1,11 +1,22 @@
 {
   "name": "@markalexi/floating-toc",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "description": "A lightweight, dependency-free JavaScript library that automatically generates a beautiful floating table of contents for your website.",
-  "main": "dist/toc.js",
+  "main": "./dist/toc.js",
+  "module": "./dist/toc.js",
+  "style": "./dist/toc.css",
+  "exports": {
+    ".": "./dist/toc.js",
+    "./toc.css": "./dist/toc.css",
+    "./toc.min.js": "./dist/toc.min.js",
+    "./toc.min.css": "./dist/toc.min.css",
+    "./package.json": "./package.json"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MarkAlexI/FloatingTOC.git"
@@ -24,7 +35,8 @@
     "lint:fix": "eslint . --fix",
     "lint:style": "stylelint '**/*.css'",
     "lint:style:fix": "stylelint '**/*.css' --fix",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run build && node --test",
+    "prepublishOnly": "npm run lint && npm run lint:style && npm test"
   },
   "keywords": [
     "toc",
@@ -35,13 +47,16 @@
     "navigation",
     "headings"
   ],
-  "author": "markalexi",
+  "author": {
+    "name": "MarkAlexI",
+    "url": "https://markalexi.com/"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@wordpress/eslint-plugin": "^25.7.0",
     "clean-css": "^5.3.3",
-    "eslint": "^10.3.0",
+    "eslint": "^10.10.0",
     "globals": "^17.7.0",
+    "jsdom": "^27.0.0",
     "stylelint": "^16.22.0",
     "stylelint-config-standard": "^38.0.0",
     "terser": "^5.49.0"

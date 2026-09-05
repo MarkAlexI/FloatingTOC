@@ -1,4 +1,4 @@
-module.exports = {
+export default {
 	extends: 'stylelint-config-standard',
 	rules: {
 		'block-no-empty': null,
@@ -12,5 +12,6 @@ module.exports = {
 		'color-function-notation': 'modern',
 		'alpha-value-notation': 'number',
 		'no-descending-specificity': null,
+		'no-duplicate-selectors': null,
 	},
 };
